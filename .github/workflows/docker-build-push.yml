@@ -119,7 +119,7 @@ jobs:
       - name: Build and push Event Service Docker image
         uses: docker/build-push-action@v4
         with:
-          context: ./src/microservices/event
+          context: ./src/microservices/events
           push: true
           tags: ${{ steps.meta-event.outputs.tags }}
           labels: ${{ steps.meta-event.outputs.labels }}
