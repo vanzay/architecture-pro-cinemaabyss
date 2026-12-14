@@ -1,0 +1,75 @@
+@startuml
+title CinemaAbyss Container Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "Пользователь стримингово сервиса")
+System(CinemaAbyssSystem, "CinemaAbyss System")
+
+Container_Boundary(CinemaAbyssSystem, "CinemaAbyss System") {
+  Container(Web, "Web-интерфейс", "", "Интерфейс для взаимодействия пользователя с системой")
+  Container(MobileApp, "Мобильное приложение", "", "Приложение для взаимодействия пользователя с системой")
+  Container(SmartTV, "Smart TV", "", "Приложение для взаимодействия пользователя с системой")
+  Container(API, "Proxy Service (API Gateway)", "Go", "Обрабатывает запросы от фронтендов")
+
+  Container(UserService, "User Service", "Go", "AAA сервис")
+  Container(VideoService, "Video Service", "Go", "Сервис видео контента")
+  Container(MoviesService, "Movies Service", "Go", "Сервис метаданных фильмов (жанры, актёры, оценки)")
+  Container(RecommendationService, "Recommendation Service", "Go", "Сервис рекомендаций")
+  Container(PaymentService, "Payment Service", "Go", "Сервис платежей")
+  Container(SubscriptionService, "Subscription Service", "Go", "Сервис подписок")
+
+  Container(UserDB, "User DB", "PostgreSQL", "Хранит пользователей")
+  Container(VideoDB, "Video DB", "PostgreSQL", "Хранит информацию о видео контенте")
+  Container(MoviesDB, "Movies DB", "PostgreSQL", "Хранит метаданные о фильмах")
+  Container(RecommendationDB, "Recommendation DB", "PostgreSQL", "Хранит рекомендации")
+  Container(PaymentDB, "Payment DB", "PostgreSQL", "Хранит платежи")
+  Container(SubscriptionDB, "Subscription DB", "PostgreSQL", "Хранит подписки")
+
+  Container(MessageBroker, "Message Broker", "Kafka", "Асинхронное взаимодействие между сервисами")
+}
+
+System_Ext(LoyaltyService, "Loyalty Service", "Сервис лояльности")
+System_Ext(Marketplace, "Marketplace", "Маркетплейс видео контента")
+System_Ext(PaymentSystem, "Payment System", "Платежная система")
+System_Ext(RecommendationSystem, "Recommendation System", "Рекомендательная система")
+
+Rel(user, Web, "Пользуется стриминговым сервисом")
+Rel(user, MobileApp, "Пользуется стриминговым сервисом")
+Rel(user, SmartTV, "Пользуется стриминговым сервисом")
+
+Rel(Web, API, "Запросы (REST)")
+Rel(MobileApp, API, "Запросы (REST)")
+Rel(SmartTV, API, "Запросы (REST)")
+
+Rel(API, UserService, "Регистрация/авторизация/аутентификация пользователей (REST)")
+Rel(API, VideoService, "Получение видео контента (REST)")
+Rel(API, MoviesService, "Добавление/получение метаданных о фильмах (REST)")
+Rel(API, RecommendationService, "Получение рекомендаций (REST)")
+Rel(API, PaymentService, "Оплата, получение информации о платежах (REST)")
+Rel(API, SubscriptionService, "Получение информации о подписках (REST)")
+
+Rel(VideoService, SubscriptionService, "Получение информации о подписках (REST)")
+
+Rel(UserService, UserDB, "Читает/пишет данные")
+Rel(VideoService, VideoDB, "Читает/пишет данные")
+Rel(MoviesService, MoviesDB, "Читает/пишет данные")
+Rel(RecommendationService, RecommendationDB, "Читает/пишет данные")
+Rel(PaymentService, PaymentDB, "Читает/пишет данные")
+Rel(SubscriptionService, SubscriptionDB, "Читает/пишет данные")
+
+Rel(UserService, MessageBroker, "Отправка событий о пользователях (События)")
+Rel(MoviesService, MessageBroker, "Отправка событий о метаданных фильмов (События)")
+Rel(PaymentService, MessageBroker, "Отправка/получение событий о платежах (События)")
+
+Rel(MessageBroker, SubscriptionService, "Получение событий о платежах (События)")
+Rel(MessageBroker, RecommendationService, "Получение событий о фильмах, пользователях (События)")
+
+Rel(VideoService, Marketplace, "Получение контента")
+Rel(PaymentService, LoyaltyService, "Обработка скидок")
+Rel(PaymentService, PaymentSystem, "Обработка платежей")
+Rel(RecommendationService, RecommendationSystem, "Получение рекомендаций")
+
+@enduml

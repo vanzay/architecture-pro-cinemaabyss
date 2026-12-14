@@ -1,0 +1,54 @@
+@startuml
+title CinemaAbyss Container Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "Пользователь стримингово сервиса")
+System(CinemaAbyssSystem, "CinemaAbyss System")
+
+Container_Boundary(CinemaAbyssSystem, "CinemaAbyss System") {
+  Container(Web, "Web-интерфейс", "", "Интерфейс для взаимодействия пользователя с системой")
+  Container(MobileApp, "Мобильное приложение", "", "Приложение для взаимодействия пользователя с системой")
+  Container(SmartTV, "Smart TV", "", "Приложение для взаимодействия пользователя с системой")
+  Container(API, "Proxy Service (API Gateway)", "Go", "Обрабатывает запросы от фронтенда")
+
+  Container(Monolith, "Monolith", "Go", "Старое монолитное приложение")
+  Container(MoviesService, "Movies Service", "Go", "Сервис метаданных фильмов")
+  Container(EventsService, "Events Service", "Go", "Dummy-сервис событий")
+
+  Container(MonolithDB, "Monolith DB", "PostgreSQL", "Хранит платежи, пользователи, видео, подписки, скидки, метаданные о фильмах")
+  Container(MoviesDB, "Movies DB", "PostgreSQL", "Хранит метаданные о фильмах")
+
+  Container(MessageBroker, "Message Broker", "Kafka", "Асинхронное взаимодействие между сервисами")
+}
+
+System_Ext(LoyaltyService, "Loyalty Service", "Сервис лояльности")
+System_Ext(Marketplace, "Marketplace", "Маркетплейс")
+System_Ext(PaymentSystem, "Payment System", "Платежная система")
+System_Ext(RecommendationSystem, "Recommendation System", "Рекомендательная система")
+
+Rel(user, Web, "Пользуется стриминговым сервисом")
+Rel(user, MobileApp, "Пользуется стриминговым сервисом")
+Rel(user, SmartTV, "Пользуется стриминговым сервисом")
+
+Rel(Web, API, "Запросы (REST)")
+Rel(MobileApp, API, "Запросы (REST)")
+Rel(SmartTV, API, "Запросы (REST)")
+
+Rel(API, Monolith, "Добавление/получение пользователей, метаданных о фильмах, платежей, подписок (REST)")
+Rel(API, MoviesService, "Добавление/получение метаданных о фильмах (REST)")
+Rel(API, EventsService, "Создание асинхронных событий (REST)")
+
+Rel(Monolith, MonolithDB, "Читает/пишет данные")
+Rel(MoviesService, MoviesDB, "Читает/пишет данные")
+
+Rel(EventsService, MessageBroker, "Отправка/получение событий о фильмах, пользователях, платежах (События)")
+
+Rel(Monolith, LoyaltyService, "Обработка скидок")
+Rel(Monolith, Marketplace, "Получение контента")
+Rel(Monolith, PaymentSystem, "Обработка платежей")
+Rel(Monolith, RecommendationSystem, "Получение рекомендаций")
+
+@enduml
